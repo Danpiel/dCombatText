@@ -8,7 +8,7 @@ spell's icon, what is done to you beside them, and short notices (combat, interr
 The button on the minimap opens the settings, a right-click on it a menu. So do `/dbt` (the settings), `/dbt test` (made-up
 numbers) and `/dbt move` (unlocks the areas: drag them, then press the lock button on any of them, or `/dbt lock`).
 
-For **World of Warcraft: Forever** (1.60). Downloads: [GitHub releases](https://github.com/Danpiel/dBattleText/releases).
+For **World of Warcraft: Forever** (1.60). Downloads: [CurseForge](https://www.curseforge.com/wow/addons/dbattletext) and [GitHub releases](https://github.com/Danpiel/dBattleText/releases).
 
 - Hits and heals of one spell within 0.3 seconds become one number with their count: `600 (3)`. The time can be
   changed (0 turns it off); 0.3 is what Mik's Scrolling Battle Text takes.
