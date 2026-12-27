@@ -297,12 +297,12 @@ local function Make(host)
 		local note, fix
 		if other then
 			note = L["%s is on too: every number shows twice."]:format(title)
-			fix = L["Keep only dBattleText"]
+			fix = L["Keep only dCombatText"]
 		elseif not F.own then
 			note = L["The Combat Log runs another filter, so your hits are told from others' only roughly. The addon's own filter comes in with a reload."]
 			fix = L["Reload"]
 		elseif H.checked and not (H.adds and H.way and H.subtracts) then
-			note = L["This version of the game doesn't let hidden amounts be added up, limited or subtracted, so some of these settings do nothing. /dbt check says which."]
+			note = L["This version of the game doesn't let hidden amounts be added up, limited or subtracted, so some of these settings do nothing. /dct check says which."]
 		elseif ns.Meter.on and ns.Meter.known then
 			note = L["Your damage comes from the game's own damage meter, which counts you alone: nobody else's hits get in."]
 		elseif ns.Meter.on then
@@ -326,9 +326,9 @@ local function Page(host)
 end
 UI:Register(ADDON, L["Battle text"], Page, { icon = "ability_warrior_savageblow" })
 
-SLASH_DBATTLETEXT1 = "/dbt"
-SLASH_DBATTLETEXT2 = "/dbattletext"
--- What /dbt <word> does, and the menu of the button on the minimap
+SLASH_DCOMBATTEXT1 = "/dct"
+SLASH_DCOMBATTEXT2 = "/dcombattext"
+-- What /dct <word> does, and the menu of the button on the minimap
 ns.Commands = {
 	settings = function() UI:Menu(ADDON) end,
 	test = function() ns.Test() end,
@@ -337,8 +337,8 @@ ns.Commands = {
 	record = function() ns.ToggleRecord() end,
 	check = function() H:Check(function() ns.Say(H:Report() .. "; " .. ns.Meter:Report()) end) end,
 }
-SlashCmdList.DBATTLETEXT = function(text)
+SlashCmdList.DCOMBATTEXT = function(text)
 	local command = ns.Commands[(text or ""):lower():match("^%s*(%S*)")] or ns.Commands.settings
 	command()
 end
-dBattleText_OnAddonCompartmentClick = function() ns.Commands.settings() end
+dCombatText_OnAddonCompartmentClick = function() ns.Commands.settings() end

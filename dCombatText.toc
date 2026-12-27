@@ -1,20 +1,20 @@
 ## Interface: 16001
-## Title: |cFFFFFFFFd|r|cFFFF5CDDBattleText|r
+## Title: |cFFFFFFFFd|r|cFFFF5CDDCombatText|r
 ## Notes: Your damage and healing as moving numbers with the spell's icon, and what is done to you. Works without the combat log the game hides from addons.
 ## Notes-ruRU: Ваш урон и лечение всплывающими цифрами со значком заклинания, а рядом то, что делают с вами. Работает без журнала боя, который игра скрывает от аддонов.
 ## Notes-deDE: Dein Schaden und deine Heilung als laufende Zahlen mit Zaubersymbol, dazu, was dir geschieht. Kommt ohne das Kampflog aus, das das Spiel vor Erweiterungen verbirgt.
 ## Notes-frFR: Vos dégâts et vos soins en nombres défilants avec l'icône du sort, et ce que vous subissez. Fonctionne sans le journal de combat, que le jeu cache aux extensions.
 ## Author: Danpiel
-## Version: 0.1.0
+## Version: 0.1.1
 ## Category: Combat
-## IconTexture: Interface\AddOns\dBattleText\Media\icon
-## SavedVariables: dBattleTextDB, LibDanpielUIDB
+## IconTexture: Interface\AddOns\dCombatText\Media\icon
+## SavedVariables: dCombatTextDB, LibDanpielUIDB
 #@do-not-package@
-## SavedVariablesPerCharacter: dBattleTextLog
+## SavedVariablesPerCharacter: dCombatTextLog
 #@end-do-not-package@
 ## X-License: MIT
 ## X-Curse-Project-ID: 1908437
-## AddonCompartmentFunc: dBattleText_OnAddonCompartmentClick
+## AddonCompartmentFunc: dCombatText_OnAddonCompartmentClick
 
 LibDanpielUI.lua
 Locales.lua

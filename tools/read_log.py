@@ -21,8 +21,8 @@ UNESCAPE = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
 
 
 def newest():
-    found = [p for p in glob.glob(GAME + "/**/SavedVariables/dBattleText.lua", recursive=True)
-             if "dBattleTextLog = {" in open(p, encoding="utf-8", errors="replace").read()]
+    found = [p for p in glob.glob(GAME + "/**/SavedVariables/dCombatText.lua", recursive=True)
+             if "dCombatTextLog = {" in open(p, encoding="utf-8", errors="replace").read()]
     if not found:
         sys.exit("no record yet: play with this copy of the addon, then /reload")
     return max(found, key=os.path.getmtime)
@@ -31,7 +31,7 @@ def newest():
 def load(path):
     """the entries, the oldest first (they are kept round and round)"""
     text = open(path, encoding="utf-8", errors="replace").read()
-    body = text[text.index("dBattleTextLog = {"):]
+    body = text[text.index("dCombatTextLog = {"):]
     after = int(re.search(r'\["next"\] = (\d+)', body)[1])
     rows = [re.sub(r"\\(.)", lambda m: UNESCAPE.get(m[1], m[1]), m[1]).split("\t")
             for m in re.finditer(r'^"((?:[^"\\]|\\.)*)",?(?: -- \[\d+\])?$', body, re.M)]

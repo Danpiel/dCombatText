@@ -38,5 +38,5 @@ jobs:
           mkdir -p "$RUNNER_TEMP/released"
           cp ./*.lua ./*.toc "$RUNNER_TEMP/released"
           rm "$RUNNER_TEMP/released/Debug.lua"
-          sed -i '/^#@do-not-package@/,/^#@end-do-not-package@/d' "$RUNNER_TEMP/released/dBattleText.toc"
+          sed -i '/^#@do-not-package@/,/^#@end-do-not-package@/d' "$RUNNER_TEMP/released/dCombatText.toc"
           lua5.1 tests/run.lua "$RUNNER_TEMP/released"

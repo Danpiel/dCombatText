@@ -1,4 +1,4 @@
-# A release without a hand-made tag: when dBattleText.toc's "## Version:" names a version that has no tag
+# A release without a hand-made tag: when dCombatText.toc's "## Version:" names a version that has no tag
 # yet and CHANGELOG.md has its "## <version>" section, this tags the commit v<version> and starts release.yml on that tag, which
 # tests, packages and publishes it as a tag pushed by hand does. A tag pushed with the workflow's
 # own token starts no workflow, so the release is started by workflow_dispatch. It runs on every push
@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "dBattleText.toc"
+      - "dCombatText.toc"
       - "CHANGELOG.md"
   schedule:
     - cron: "27 * * * *"
@@ -35,9 +35,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(tr -d '\r' < dBattleText.toc | awk -F': *' '/^## Version:/ { print $2; exit }')
+          version=$(tr -d '\r' < dCombatText.toc | awk -F': *' '/^## Version:/ { print $2; exit }')
           if ! [[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
-            echo "::error::dBattleText.toc has no \"## Version:\" like 1.2.3"
+            echo "::error::dCombatText.toc has no \"## Version:\" like 1.2.3"
             exit 1
           fi
           tag="v$version"

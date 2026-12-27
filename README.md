@@ -1,14 +1,14 @@
-# dBattleText
+# dCombatText
 
 <img src=".github/logo.png" alt="" width="128" align="right">
 
-Scrolling battle text for World of Warcraft: Forever: your damage and healing as moving numbers with the
+Scrolling combat text for World of Warcraft: Forever: your damage and healing as moving numbers with the
 spell's icon, what is done to you beside them, and short notices (combat, interrupts, dispels).
 
-The button on the minimap opens the settings, a right-click on it a menu. So do `/dbt` (the settings), `/dbt test` (made-up
-numbers) and `/dbt move` (unlocks the areas: drag them, then press the lock button on any of them, or `/dbt lock`).
+The button on the minimap opens the settings, a right-click on it a menu. So do `/dct` (the settings), `/dct test` (made-up
+numbers) and `/dct move` (unlocks the areas: drag them, then press the lock button on any of them, or `/dct lock`).
 
-For **World of Warcraft: Forever** (1.60). Downloads: [CurseForge](https://www.curseforge.com/wow/addons/dbattletext) and [GitHub releases](https://github.com/Danpiel/dBattleText/releases).
+For **World of Warcraft: Forever** (1.60). Downloads: [CurseForge](https://www.curseforge.com/wow/addons/dcombattext) and [GitHub releases](https://github.com/Danpiel/dCombatText/releases).
 
 - Hits and heals of one spell within 0.3 seconds become one number with their count: `600 (3)`. The time can be
   changed (0 turns it off); 0.3 is what Mik's Scrolling Battle Text takes.
@@ -29,7 +29,7 @@ For **World of Warcraft: Forever** (1.60). Downloads: [CurseForge](https://www.c
 - Your damage is counted by the game's own damage meter, so nobody else's gets in, whoever your target is.
 
 **After installing it, type `/reload` once.** The addon's Combat Log filter comes in with that (see below).
-If BattleText Forever or ZSBT is on too, dBattleText offers to turn it off: both would show every number.
+If BattleText Forever or ZSBT is on too, dCombatText offers to turn it off: both would show every number.
 
 ## How it works without the combat log
 
@@ -68,7 +68,7 @@ you hit *for* (`Meter.lua`):
   them and their count: `340 (2)`.
 
 How soon the meter follows a hit isn't documented, so the addon learns it from your first hits (three of them, each after
-a quiet moment) and keeps it. `/dbt check` tells. If the meter is turned off in the game's settings, can't be measured, or
+a quiet moment) and keeps it. `/dct check` tells. If the meter is turned off in the game's settings, can't be measured, or
 the Combat Log runs another filter, the numbers come from `UNIT_COMBAT` alone. Healing always does.
 
 ### How often it is right
@@ -91,7 +91,7 @@ take them and give hidden values back (`Hidden.lua`):
   write a 0 as an empty text.
 
 The addon never learns the numbers. As you log in it tries all three on numbers it knows and only uses what comes out
-right; otherwise hits stay apart, every heal shows and the meter isn't used. `/dbt check` tells what works in your game.
+right; otherwise hits stay apart, every heal shows and the meter isn't used. `/dct check` tells what works in your game.
 
 ### What can't be done
 
@@ -108,8 +108,8 @@ right; otherwise hits stay apart, every heal shows and the meter isn't used. `/d
 - `tools/build_spells.py` makes `Spells.lua` from the client's tables (needs dLootTable beside this folder).
 - `tools/make_fixture.py` turns a combat log file into what an addon would have seen of it.
 - `Debug.lua` is only in the working copy (the packager leaves it out). It records all the time what you cast and when,
-  what the game told, and what was drawn, without amounts and names, into `dBattleTextLog`, saved on logout or /reload.
-  `py tools/read_log.py --spell 1238215` tells what came after each cast of a spell; `/dbt record` sets a mark.
+  what the game told, and what was drawn, without amounts and names, into `dCombatTextLog`, saved on logout or /reload.
+  `py tools/read_log.py --spell 1238215` tells what came after each cast of a spell; `/dct record` sets a mark.
 - `tools/make_icon.py` draws the icon and the logo.
 - Tests: `lua5.1 tests/run.lua`, `lua5.1 tests/locales.lua`,
   `lua5.1 tests/accuracy.lua -least 85 82 72 tests/raid/*.tsv`,

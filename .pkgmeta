@@ -1,5 +1,5 @@
 # BigWigs packager settings, used by .github/workflows/release.yml.
-package-as: dBattleText
+package-as: dCombatText
 
 # Written by the workflow from this version's section of CHANGELOG.md; not in git.
 manual-changelog:

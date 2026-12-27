@@ -32,6 +32,9 @@ local function Key(r, g, b)
 	return floor(r * 255 + .5) * 65536 + floor(g * 255 + .5) * 256 + floor(b * 255 + .5)
 end
 
+-- (0.1.0 was called dBattleText, and so was its filter: the colours are the same)
+local function Ours(filter) return filter.name == ADDON or filter.name == "dBattleText" end
+
 local function Saved()
 	local saved = _G.Blizzard_CombatLog_Filters
 	if type(saved) == "table" and type(saved.filters) == "table" then return saved end
@@ -89,7 +92,7 @@ function F:Read()
 	local filter = saved and saved.filters[tonumber(saved.currentFilter) or 1]
 	if type(filter) ~= "table" or type(filter.settings) ~= "table" or type(filter.colors) ~= "table" then return end
 	self.name = filter.name
-	self.own = filter.name == ADDON
+	self.own = Ours(filter)
 	if not filter.settings.lineColoring then return end
 	local byEvent = filter.settings.lineColorPriority == 3
 	if byEvent and not OnlyMine(filter) then return end
@@ -175,7 +178,7 @@ local function Make(saved)
 	return {
 		name = ADDON, hasQuickButton = true, quickButtonName = ADDON,
 		quickButtonDisplay = { solo = true, party = true, raid = true },
-		tooltip = ns.L["Your own hits and heals, a colour for each kind: dBattleText reads the colours."],
+		tooltip = ns.L["Your own hits and heals, a colour for each kind: dCombatText reads the colours."],
 		settings = settings, colors = colors,
 		filters = { { eventList = events, sourceFlags = source } },
 	}
@@ -187,9 +190,9 @@ function F:Save(db, on)
 	if not saved or not (_G.COMBATLOG_FILTER_MINE or not on) then return end
 	local current = tonumber(saved.currentFilter) or 1
 	local now = saved.filters[current]
-	if now and now.name ~= ADDON then db.filterBefore = now.name end
+	if now and not Ours(now) then db.filterBefore = now.name end
 	for i = #saved.filters, 1, -1 do
-		if saved.filters[i].name == ADDON then
+		if Ours(saved.filters[i]) then
 			table.remove(saved.filters, i)
 			if current > i then current = current - 1 end
 		end
@@ -199,7 +202,7 @@ function F:Save(db, on)
 		saved.currentFilter = #saved.filters
 		return
 	end
-	if now and now.name == ADDON then
+	if now and Ours(now) then
 		current = 1
 		for i, filter in ipairs(saved.filters) do if filter.name == db.filterBefore then current = i end end
 	end

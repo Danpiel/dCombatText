@@ -29,7 +29,7 @@ local function Write(what, at, ...)
 end
 ns.Record = Write
 
--- /dbt record (and the menu's entry) sets a mark here: it is recorded anyway
+-- /dct record (and the menu's entry) sets a mark here: it is recorded anyway
 function ns.ToggleRecord()
 	Write("N", GetTime(), "mark")
 	ns.Say("this copy records by itself. A mark is set; /reload saves the record.")
@@ -104,8 +104,8 @@ local frame = CreateFrame("Frame")
 local handlers = {
 	ADDON_LOADED = function(name)
 		if name ~= ADDON then return end
-		dBattleTextLog = type(dBattleTextLog) == "table" and dBattleTextLog or {}
-		log = dBattleTextLog
+		dCombatTextLog = type(dCombatTextLog) == "table" and dCombatTextLog or {}
+		log = dCombatTextLog
 		log.next = tonumber(log.next) or 1
 		Write("V", GetTime(), "start", C_AddOns.GetAddOnMetadata(ADDON, "Version"), date and date("%Y-%m-%d %H:%M:%S"), GetLocale())
 	end,

@@ -1,10 +1,10 @@
-# Pushing a version tag (v1.0.0) runs the tests, builds dBattleText-1.0.0.zip with the
+# Pushing a version tag (v1.0.0) runs the tests, builds dCombatText-1.0.0.zip with the
 # BigWigs packager, uploads it to CurseForge (once it has a project there) and publishes a GitHub release
 # with the zip and release.json. The release notes are the "## 1.0.0" section of CHANGELOG.md.
 #
-# CurseForge needs two things: the project ID in "## X-Curse-Project-ID" of dBattleText.toc
+# CurseForge needs two things: the project ID in "## X-Curse-Project-ID" of dCombatText.toc
 # and an API token of the project's author in the repository secret CF_API_KEY
-# (gh secret set CF_API_KEY --repo Danpiel/dBattleText). Without either of them the
+# (gh secret set CF_API_KEY --repo Danpiel/dCombatText). Without either of them the
 # packager skips CurseForge and the run only makes the GitHub release.
 name: Release
 
@@ -35,9 +35,9 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME is not v<version>"
             exit 1
           fi
-          toc_version=$(tr -d '\r' < dBattleText.toc | awk -F': *' '/^## Version:/ { print $2; exit }')
+          toc_version=$(tr -d '\r' < dCombatText.toc | awk -F': *' '/^## Version:/ { print $2; exit }')
           if [[ $version != "$toc_version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match ## Version: $toc_version in dBattleText.toc"
+            echo "::error::Tag $GITHUB_REF_NAME does not match ## Version: $toc_version in dCombatText.toc"
             exit 1
           fi
           # The section between "## <version>" and the next "## " heading, without leading blank lines.
@@ -49,9 +49,9 @@ jobs:
             echo "::error::CHANGELOG.md has no notes under \"## $version\""
             exit 1
           fi
-          project=$(tr -d '\r' < dBattleText.toc | awk -F': *' '/^## X-Curse-Project-ID:/ { print $2; exit }')
+          project=$(tr -d '\r' < dCombatText.toc | awk -F': *' '/^## X-Curse-Project-ID:/ { print $2; exit }')
           if [[ -z $project ]]; then
-            echo "::warning::dBattleText.toc has no ## X-Curse-Project-ID: nothing is uploaded to CurseForge"
+            echo "::warning::dCombatText.toc has no ## X-Curse-Project-ID: nothing is uploaded to CurseForge"
           elif [[ $HAS_CF_KEY != true ]]; then
             echo "::warning::The repository secret CF_API_KEY is not set: nothing is uploaded to CurseForge"
           fi
@@ -70,14 +70,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/released"
           cp ./*.lua ./*.toc "$RUNNER_TEMP/released"
           rm "$RUNNER_TEMP/released/Debug.lua"
-          sed -i '/^#@do-not-package@/,/^#@end-do-not-package@/d' "$RUNNER_TEMP/released/dBattleText.toc"
+          sed -i '/^#@do-not-package@/,/^#@end-do-not-package@/d' "$RUNNER_TEMP/released/dCombatText.toc"
           lua5.1 tests/run.lua "$RUNNER_TEMP/released"
 
       - name: Package and upload
         uses: BigWigsMods/packager@v2
         with:
           # -u keeps the LF line endings of the repository in the zip.
-          args: -u -n "dBattleText-${{ steps.version.outputs.version }}:dBattleText-${{ steps.version.outputs.version }}"
+          args: -u -n "dCombatText-${{ steps.version.outputs.version }}:dCombatText-${{ steps.version.outputs.version }}"
           pandoc: false
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
@@ -91,6 +91,6 @@ jobs:
           {
             cat RELEASE-NOTES.md
             echo
-            echo "**Install:** unpack \`dBattleText-$VERSION.zip\` into \`World of Warcraft\\_forever_\\Interface\\AddOns\`; the folder must be called \`dBattleText\`."
+            echo "**Install:** unpack \`dCombatText-$VERSION.zip\` into \`World of Warcraft\\_forever_\\Interface\\AddOns\`; the folder must be called \`dCombatText\`."
           } > github-notes.md
           gh release edit "$GITHUB_REF_NAME" --title "$VERSION" --notes-file github-notes.md

@@ -191,7 +191,7 @@ local function World(setup)
 	G.STANDARD_TEXT_FONT = "font"
 	G.date = os.date
 	G.GetInstanceInfo = function() return "Somewhere", "none", 0, "", 5, 0, false, 0 end
-	G.dBattleTextLog = game.log
+	G.dCombatTextLog = game.log
 	G.InCombatLockdown = function() return game.combat end
 	G.issecretvalue = IsHidden
 	G.UnitClass = function() return "", game.class or "DRUID" end
@@ -273,17 +273,17 @@ local function World(setup)
 	G.ChatFrame2 = Widget("Frame")
 	G.COMBATLOG_FILTER_MINE, G.COMBATLOG_FILTER_MY_PET = MINE, PET
 	G.COMBATLOG_DEFAULT_SETTINGS, G.COMBATLOG_DEFAULT_COLORS = Settings(), Colors()
-	G.dBattleTextDB = game.db
+	G.dCombatTextDB = game.db
 	G.Blizzard_CombatLog_Filters = game.filters or { currentFilter = 1, filters = { { name = "My actions", settings = Settings(), colors = Colors(),
 		filters = { { eventList = { SPELL_DAMAGE = true, SPELL_HEAL = true, SWING_DAMAGE = true }, sourceFlags = { [MINE] = true } },
 			{ eventList = {}, destFlags = { [MINE] = false } } } } } }
 	game.G = G
 	local ns = {}
 	game.ns = ns
-	for line in io.lines(DIR .. "/dBattleText.toc") do
+	for line in io.lines(DIR .. "/dCombatText.toc") do
 		line = line:gsub("%s+$", "")
 		if line ~= "" and not line:match("^#") then
-			setfenv(assert(loadfile(DIR .. "/" .. line)), G)("dBattleText", ns)
+			setfenv(assert(loadfile(DIR .. "/" .. line)), G)("dCombatText", ns)
 		end
 	end
 	return ns, G
@@ -308,7 +308,7 @@ local function Wait(seconds)
 	until now >= till
 end
 local function Login()
-	Fire("ADDON_LOADED", "dBattleText")
+	Fire("ADDON_LOADED", "dCombatText")
 	Fire("PLAYER_LOGIN")
 	Fire("PLAYER_ENTERING_WORLD")
 	Wait(.6)
@@ -316,7 +316,7 @@ end
 -- Logs out and in again: what is saved stays, the log runs the filter that was saved
 local function Relog(more)
 	Fire("PLAYER_LOGOUT")
-	local setup = { db = game.G.dBattleTextDB, log = game.G.dBattleTextLog, filters = game.G.Blizzard_CombatLog_Filters, cvars = game.cvars }
+	local setup = { db = game.G.dCombatTextDB, log = game.G.dCombatTextLog, filters = game.G.Blizzard_CombatLog_Filters, cvars = game.cvars }
 	for k, v in pairs(more or {}) do setup[k] = v end
 	local ns, G = World(setup)
 	return ns, G
@@ -374,7 +374,7 @@ Check(#Texts("outgoing") == 1, "and nobody else's, though the log tells of it")
 ---------------------------------------------------------------------------
 ns, G = Relog()
 local saved = G.Blizzard_CombatLog_Filters
-Check(#saved.filters == 2 and saved.filters[2].name == "dBattleText" and saved.currentFilter == 2, "the filter is saved and in use")
+Check(#saved.filters == 2 and saved.filters[2].name == "dCombatText" and saved.currentFilter == 2, "the filter is saved and in use")
 Check(saved.filters[2].filters[1].eventList.DAMAGE_SHIELD == true and saved.filters[2].filters[1].sourceFlags[MINE], "it lets your events through")
 do
 	local colors = {}
@@ -388,6 +388,15 @@ do
 end
 Login()
 Check(ns.LogFilter.own, "the log runs our filter")
+-- The one 0.1.0 left, which was called dBattleText
+G.Blizzard_CombatLog_Filters.filters[2].name = "dBattleText"
+ns.LogFilter:Read()
+Check(ns.LogFilter.own, "the filter under the addon's old name is ours")
+ns, G = Relog()
+saved = G.Blizzard_CombatLog_Filters
+Check(#saved.filters == 2 and saved.filters[2].name == "dCombatText" and saved.currentFilter == 2, "and the new one takes its place")
+Login()
+Check(ns.LogFilter.own and ns.db.filterBefore ~= "dBattleText", "and isn't taken for the one you had before")
 Units()
 Wait(5)
 Check(#game.printed == 0, "nothing more to say")
@@ -1282,9 +1291,9 @@ Check(Texts("outgoing")[1] and Texts("outgoing")[1]:find("|T8516"), "Windfury To
 ns, G = Relog({ cvars = { floatingCombatTextCombatDamage_v2 = "1", CombatDamage = "0" } })
 Login()
 Check(game.cvars.floatingCombatTextCombatDamage_v2 == "0" and game.cvars.CombatDamage == "1", "the game's numbers hidden, its events on")
-G.SlashCmdList.DBATTLETEXT("")
-Check(ns.DanpielUI.frame and ns.DanpielUI.frame:IsShown(), "/dbt opens the settings")
-for _, command in ipairs({ "test", "move", "move", "record", "record", "check" }) do G.SlashCmdList.DBATTLETEXT(command) end
+G.SlashCmdList.DCOMBATTEXT("")
+Check(ns.DanpielUI.frame and ns.DanpielUI.frame:IsShown(), "/dct opens the settings")
+for _, command in ipairs({ "test", "move", "move", "record", "record", "check" }) do G.SlashCmdList.DCOMBATTEXT(command) end
 Wait(6)
 do
 	-- (every tab, every row of them)
@@ -1343,7 +1352,7 @@ Check(#saved.filters == 1 and saved.currentFilter == 1, "turned off, the log has
 
 ---------------------------------------------------------------------------
 -- Many healed at once, who they are hidden; and the record: the working copy keeps one by itself (Debug.lua),
--- the released one, which has no such file, from /dbt record on
+-- the released one, which has no such file, from /dct record on
 ---------------------------------------------------------------------------
 for _, filter in ipairs({ "another", "our own" }) do
 	ns, G = Relog({ log = {} })
@@ -1356,7 +1365,7 @@ for _, filter in ipairs({ "another", "our own" }) do
 	G.UnitGUID = function(t) local u = game.units[t] return u and (t == "player" and u.guid or Hide(u.guid)) end
 	G.UnitIsUnit = function() return Hide(0) end
 	local working = ns.Record ~= nil
-	if not working then G.SlashCmdList.DBATTLETEXT("record") end
+	if not working then G.SlashCmdList.DCOMBATTEXT("record") end
 	Fire("UNIT_SPELLCAST_SENT", "player", "Friend", "wg", 1238215)
 	Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "wg", 1238215)
 	for _ = 1, 3 do
@@ -1371,9 +1380,9 @@ for _, filter in ipairs({ "another", "our own" }) do
 	Check(#Texts("incoming") == 1 and Texts("incoming")[1]:find("hidden300", 1, true), "and you, %s filter: %s", filter, tostring(Texts("incoming")[1]))
 	Fire("UNIT_SPELLCAST_FAILED", "player", "x", 9841)
 	Fire("UI_ERROR_MESSAGE", 1, Hide("Too far"))
-	G.SlashCmdList.DBATTLETEXT("record")
+	G.SlashCmdList.DCOMBATTEXT("record")
 	Wait(.2)
-	local log, kinds, bad = working and G.dBattleTextLog or ns.db.record, {}, nil
+	local log, kinds, bad = working and G.dCombatTextLog or ns.db.record, {}, nil
 	for _, entry in ipairs(log) do
 		if type(entry) ~= "string" or entry:find("Friend") or entry:find("hidden%d") then bad = entry end
 		local kind = entry:sub(1, 1)
@@ -1387,15 +1396,15 @@ for _, filter in ipairs({ "another", "our own" }) do
 		local before = #log
 		ns, G = Relog()
 		Login()
-		Check(#G.dBattleTextLog > before, "and goes on after a /reload")
+		Check(#G.dCombatTextLog > before, "and goes on after a /reload")
 	else
-		Check(ns.Record == nil, "/dbt record stops it again")
+		Check(ns.Record == nil, "/dct record stops it again")
 	end
 	if working and arg[2] then
 		local f = assert(io.open(arg[2], "w"))
-		f:write("\ndBattleTextLog = {\n")
-		for i, entry in ipairs(G.dBattleTextLog) do f:write((("%q,\n"):format(entry):gsub("\t", "\\t"))) end
-		f:write('["next"] = ', G.dBattleTextLog.next, ",\n}\n")
+		f:write("\ndCombatTextLog = {\n")
+		for i, entry in ipairs(G.dCombatTextLog) do f:write((("%q,\n"):format(entry):gsub("\t", "\\t"))) end
+		f:write('["next"] = ', G.dCombatTextLog.next, ",\n}\n")
 		f:close()
 	end
 end
@@ -1633,7 +1642,7 @@ do
 	ns.db.enabled = true
 	ns.Apply()
 	local button
-	for _, f in ipairs(game.frames) do if f.name == "dBattleTextMinimapButton" then button = f end end
+	for _, f in ipairs(game.frames) do if f.name == "dCombatTextMinimapButton" then button = f end end
 	Check(button and button.shown, "there is a button on the minimap")
 	button.scripts.OnClick(button, "LeftButton")
 	Check(ns.DanpielUI.frame and ns.DanpielUI.frame:IsShown(), "a click opens the settings")
@@ -1662,8 +1671,8 @@ do
 	Check(not ns.Display:Moving() and not locks[1].parent.shown and own.label.text == "Unlock the areas", "one click locks all of them: %s", own.label.text)
 	own.scripts.OnClick(own)
 	Check(ns.Display:Moving() and locks[1].parent.shown and own.label.text == "Lock the areas", "the settings unlock them again")
-	G.SlashCmdList.DBATTLETEXT("lock")
-	Check(not ns.Display:Moving(), "/dbt lock too")
+	G.SlashCmdList.DCOMBATTEXT("lock")
+	Check(not ns.Display:Moving(), "/dct lock too")
 	game.menu["What works in this game"]()
 	button.scripts.OnEnter(button)
 	button.scripts.OnDragStart(button)
@@ -1676,7 +1685,7 @@ do
 	ns.db.minimap.hide = false
 	ns, G = Relog({ dbicon = {} })
 	Login()
-	Check(game.dbicon.key == "dBattleText" and game.dbicon.shown and game.dbicon.db == ns.db.minimap, "with LibDBIcon it is that one's button")
+	Check(game.dbicon.key == "dCombatText" and game.dbicon.shown and game.dbicon.db == ns.db.minimap, "with LibDBIcon it is that one's button")
 	game.dbicon.object.OnClick(G.Minimap, "RightButton")
 	Check(game.menu and game.menu.Settings, "with the same menu")
 end
@@ -1688,7 +1697,7 @@ ns, G = World({ loaded = { BattleTextForever = true } })
 Login()
 Wait(5)
 Check(game.popup and game.popup[2] == "BattleTextForever", "it asks which to keep")
-G.StaticPopupDialogs.DBATTLETEXT_OTHER.OnAccept()
+G.StaticPopupDialogs.DCOMBATTEXT_OTHER.OnAccept()
 Check(game.disabled.BattleTextForever and game.reloaded, "yes: the other goes off, the interface reloads")
 
 print(("RESULT passed=%d failed=%d"):format(passed, failed))

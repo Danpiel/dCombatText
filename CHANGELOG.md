@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The addon is called dCombatText now, and its command is `/dct`. It was dBattleText with `/dbt` in 0.1.0: if you have that one, delete its folder `dBattleText`. The settings start anew.
+
 ## 0.1.0
 
 First version.

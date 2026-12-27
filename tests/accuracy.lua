@@ -9,9 +9,9 @@
 -- after them). Without it no line stands beside its hit, for a log hasn't got that order
 -- -least: percents it has to reach (hits of yours shown, of the shown ones yours, of those the right spell)
 local ns = {}
-assert(loadfile("Spells.lua"))("dBattleText", ns)
-assert(loadfile("Engine.lua"))("dBattleText", ns)
-assert(loadfile("Meter.lua"))("dBattleText", ns)
+assert(loadfile("Spells.lua"))("dCombatText", ns)
+assert(loadfile("Engine.lua"))("dCombatText", ns)
+assert(loadfile("Meter.lua"))("dCombatText", ns)
 local E, M = ns.Engine, ns.Meter
 
 local verbose, hidden, least, files = false, false, nil, {}

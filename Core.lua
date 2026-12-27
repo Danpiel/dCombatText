@@ -171,7 +171,7 @@ local function Write(line)
 		local enough = H:AtLeast(line.total, least)
 		if type(enough) == "string" then
 			local all = string.format("|h" .. PARTS .. "|h", before, sign, amount, word, count, after)
-			return Show("%s", C_StringUtil.WrapString(enough, "|Hdbattletext:", all))
+			return Show("%s", C_StringUtil.WrapString(enough, "|Hdcombattext:", all))
 		end
 	end
 	Show(PARTS, before, sign, amount, word, count, after)
@@ -439,7 +439,7 @@ function ns.OnlyThis()
 	ReloadUI()
 end
 
-local function Say(text) print("|cFFFFFFFFd|r|cFFFF5CDDBattleText|r: " .. text) end
+local function Say(text) print("|cFFFFFFFFd|r|cFFFF5CDDCombatText|r: " .. text) end
 ns.Say = Say
 
 -- Once: the other addon, and the log's filter that comes with the next login or /reload
@@ -447,12 +447,12 @@ local function FirstLook()
 	local other, title = ns.Other()
 	if other and ns.db.asked ~= other then
 		ns.db.asked = other
-		StaticPopupDialogs.DBATTLETEXT_OTHER = {
-			text = L["%s is on too, so every number would show twice. Turn it off and keep dBattleText? The interface reloads."],
+		StaticPopupDialogs.DCOMBATTEXT_OTHER = {
+			text = L["%s is on too, so every number would show twice. Turn it off and keep dCombatText? The interface reloads."],
 			button1 = YES, button2 = NO, OnAccept = ns.OnlyThis,
 			timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 		}
-		StaticPopup_Show("DBATTLETEXT_OTHER", title)
+		StaticPopup_Show("DCOMBATTEXT_OTHER", title)
 	elseif not F.own and not ns.db.told then
 		ns.db.told = true
 		Say(L["Type /reload once: the Combat Log then gets the filter that tells your hits from others'."])
@@ -460,7 +460,7 @@ local function FirstLook()
 end
 
 ---------------------------------------------------------------------------
--- A recording, to check the engine against real fights: /dbt record
+-- A recording, to check the engine against real fights: /dct record
 ---------------------------------------------------------------------------
 local RECORD_MOST = 20000
 local function Record(what, now, ...)
@@ -479,7 +479,7 @@ function ns.ToggleRecord()
 	else
 		ns.db.record = {}
 		ns.Record = Record
-		Say(L["Recording what the game tells. /dbt record stops it."])
+		Say(L["Recording what the game tells. /dct record stops it."])
 	end
 end
 
@@ -501,8 +501,8 @@ frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 frame:SetScript("OnEvent", function(_, event, name)
 	if event == "ADDON_LOADED" then
 		if name ~= ADDON then return end
-		dBattleTextDB = type(dBattleTextDB) == "table" and dBattleTextDB or {}
-		ns.db = dBattleTextDB
+		dCombatTextDB = type(dCombatTextDB) == "table" and dCombatTextDB or {}
+		ns.db = dCombatTextDB
 		Fill(ns.db, DEFAULTS)
 	elseif event == "PLAYER_LOGIN" then
 		local id = UnitGUID("player") or ""

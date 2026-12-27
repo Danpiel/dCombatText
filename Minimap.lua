@@ -1,9 +1,9 @@
 -- The button on the minimap's edge: a click opens the settings, a right-click a menu, a drag moves it. Through
 -- LibDBIcon when another addon brought it (minimap button bars gather its buttons), else one of its own.
--- Where it is and whether it shows: dBattleTextDB.minimap, with LibDBIcon's own keys.
+-- Where it is and whether it shows: dCombatTextDB.minimap, with LibDBIcon's own keys.
 local ADDON, ns = ...
 local L, D = ns.L, ns.Display
-local ICON = "Interface\\AddOns\\dBattleText\\Media\\icon"
+local ICON = "Interface\\AddOns\\dCombatText\\Media\\icon"
 
 local button   -- ours, when LibDBIcon isn't there
 local icon     -- LibDBIcon, when it is
@@ -12,7 +12,7 @@ local function Menu(owner)
 	local commands = ns.Commands
 	if not (MenuUtil and MenuUtil.CreateContextMenu) then return commands.settings() end
 	MenuUtil.CreateContextMenu(owner, function(_, root)
-		root:CreateTitle("dBattleText")
+		root:CreateTitle("dCombatText")
 		root:CreateButton(L["Settings"], function() commands.settings() end)
 		root:CreateButton(L["Test"], function() commands.test() end)
 		root:CreateDivider()
@@ -31,7 +31,7 @@ local function Click(self, mouse)
 end
 
 local function Tooltip(tooltip)
-	tooltip:AddLine("dBattleText", 1, .82, 0)
+	tooltip:AddLine("dCombatText", 1, .82, 0)
 	tooltip:AddLine(L["Click: settings"], .9, .9, .9)
 	tooltip:AddLine(L["Right-click: menu"], .9, .9, .9)
 	tooltip:AddLine(L["Drag: move it round the minimap"], .6, .6, .6)
@@ -59,7 +59,7 @@ local function Drag()
 end
 
 local function Create()
-	button = CreateFrame("Button", "dBattleTextMinimapButton", Minimap)
+	button = CreateFrame("Button", "dCombatTextMinimapButton", Minimap)
 	button:SetSize(31, 31)
 	button:SetFrameStrata("MEDIUM")
 	button:SetFrameLevel(8)
@@ -101,7 +101,7 @@ function ns.MinimapButton()
 		local stub = rawget(_G, "LibStub")
 		local broker = stub and stub("LibDataBroker-1.1", true)
 		local library = stub and stub("LibDBIcon-1.0", true)
-		local launcher = broker and library and broker:NewDataObject(ADDON, { type = "launcher", text = "dBattleText", icon = ICON,
+		local launcher = broker and library and broker:NewDataObject(ADDON, { type = "launcher", text = "dCombatText", icon = ICON,
 			OnClick = Click, OnTooltipShow = Tooltip })
 		if launcher and pcall(library.Register, library, ADDON, launcher, db) then
 			icon = library
