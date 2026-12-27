@@ -1,0 +1,42 @@
+# On every push and pull request: Lua syntax, LF line endings and the tests: the whole addon
+# over a stand-in of the game's API, the translations, and how often the engine is right on a raid's events.
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Lua 5.1
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+
+      - name: Syntax
+        run: find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n1 luac5.1 -p
+
+      - name: LF line endings, no BOM
+        run: |
+          bad=0
+          while IFS= read -r -d '' f; do
+            if grep -Iq $'\r' "$f"; then echo "::error file=$f::CRLF line endings"; bad=1; fi
+            if [[ $(head -c3 "$f" | od -An -tx1 | tr -d ' ') == efbbbf ]]; then echo "::error file=$f::UTF-8 BOM"; bad=1; fi
+          done < <(git ls-files -z)
+          exit $bad
+
+      - name: Tests
+        run: lua5.1 tests/run.lua && lua5.1 tests/locales.lua && lua5.1 tests/accuracy.lua -least 85 82 72 tests/raid/*.tsv && lua5.1 tests/accuracy.lua -order -least 90 90 84 tests/raid/*.tsv && lua5.1 tests/accuracy.lua -meter 0 0 -exact 93 tests/raid/*.tsv
+
+      - name: Tests on what players get
+        # The packager leaves out Debug.lua and the .toc's lines about it.
+        run: |
+          mkdir -p "$RUNNER_TEMP/released"
+          cp ./*.lua ./*.toc "$RUNNER_TEMP/released"
+          rm "$RUNNER_TEMP/released/Debug.lua"
+          sed -i '/^#@do-not-package@/,/^#@end-do-not-package@/d' "$RUNNER_TEMP/released/dBattleText.toc"
+          lua5.1 tests/run.lua "$RUNNER_TEMP/released"

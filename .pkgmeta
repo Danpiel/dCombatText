@@ -1,0 +1,15 @@
+# BigWigs packager settings, used by .github/workflows/release.yml.
+package-as: dBattleText
+
+# Written by the workflow from this version's section of CHANGELOG.md; not in git.
+manual-changelog:
+  filename: RELEASE-NOTES.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - tools
+  # Records everything by itself: only for the working copy (its lines in the .toc are cut out too).
+  - Debug.lua
+  # The packager would ship the generated notes; CHANGELOG.md already has them.
+  - RELEASE-NOTES.md
